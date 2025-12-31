@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Панель адміністратора{% endblock %}
+{% block content %}
+<div class="py-3 py-md-4">
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 gap-sm-0 mb-4">
+    <h2 class="fw-bold text-primary mb-0"><i class="bi bi-shield-check"></i> Панель адміністратора</h2>
+    <a href="/" class="btn btn-outline-secondary btn-sm btn-rounded"><i class="bi bi-arrow-left"></i> Назад</a>
+  </div>
+
+  <div class="row g-4">
+    <!-- Форма додавання курсу -->
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Додати новий курс</h5>
+        </div>
+        <div class="card-body">
+          <form method="POST" action="/admin/courses/add">
+            <div class="mb-3">
+              <label for="title" class="form-label">Назва курсу <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="title" name="title" required>
+            </div>
+            <div class="mb-3">
+              <label for="description" class="form-label">Опис <span class="text-danger">*</span></label>
+              <textarea class="form-control" id="description" name="description" rows="4" required></textarea>
+            </div>
+            <div class="mb-3">
+              <label for="category_id" class="form-label">Категорія</label>
+              <select class="form-select" id="category_id" name="category_id">
+                <option value="">Без категорії</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}">{{ cat.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="lang" class="form-label">Мова</label>
+                <select class="form-select" id="lang" name="lang">
+                  <option value="uk" selected>Українська</option>
+                  <option value="en">English</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-success w-100"><i class="bi bi-check-circle"></i> Додати курс</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Список курсів для видалення -->
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-danger text-white">
+          <h5 class="mb-0"><i class="bi bi-list-ul"></i> Управління курсами</h5>
+        </div>
+        <div class="card-body">
+          {% if courses %}
+          <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+            <table class="table table-hover">
+              <thead class="table-light sticky-top">
+                <tr>
+                  <th>ID</th>
+                  <th>Назва</th>
+                  <th>Категорія</th>
+                  <th>Дія</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for course in courses %}
+                <tr>
+                  <td><small class="text-muted">#{{ course.id }}</small></td>
+                  <td>
+                    <strong>{{ course.title }}</strong>
+                    {% if course.category %}
+                    <br><small class="text-muted">{{ course.category.name }}</small>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if course.category %}
+                    <span class="badge bg-primary">{{ course.category.name }}</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Без категорії</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <form method="POST" action="/admin/courses/{{ course.id }}/delete" style="display: inline;" 
+                          onsubmit="return confirm('Ви впевнені, що хочете видалити курс «{{ course.title }}»?');">
+                      <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="bi bi-trash"></i> Видалити
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p class="text-muted text-center">Немає курсів</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Інформація про адміністратора -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="alert alert-info">
+        <h6 class="alert-heading"><i class="bi bi-info-circle"></i> Інформація</h6>
+        <p class="mb-0">
+          Ви увійшли як адміністратор (<strong>{{ user.email }}</strong>). 
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

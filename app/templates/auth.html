@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-center align-items-center py-4 py-md-5">
+  <div class="w-100" style="max-width: 420px;">
+    <div class="card shadow-sm border-0 p-4 p-md-5">
+      <div class="text-center mb-4">
+        <span class="badge bg-primary-subtle text-primary mb-2"><i class="bi bi-shield-lock"></i></span>
+        <h3 class="text-primary fw-bold mb-2">{{ title }}</h3>
+        <p class="text-muted small mb-0">Увійдіть, щоб отримувати персональні рекомендації</p>
+      </div>
+      <form action="{{ action }}" method="post" class="needs-validation" novalidate>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Email</label>
+          <input type="email" name="email" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Пароль</label>
+          <input type="password" name="password" class="form-control" required>
+        </div>
+        {% if register %}
+        <div class="row g-2">
+          <div class="col-6 mb-3">
+            <label class="form-label fw-semibold">Вік</label>
+            <input type="number" name="age" class="form-control">
+          </div>
+          <div class="col-6 mb-3">
+            <label class="form-label fw-semibold">Стать</label>
+            <input type="text" name="gender" class="form-control" placeholder="f/m">
+          </div>
+        </div>
+        {% endif %}
+        <button class="btn btn-primary w-100 btn-rounded mb-3">{{ "Зареєструватися" if register else "Увійти" }}</button>
+      </form>
+      <p class="text-center mt-3 mb-0">
+        <a href="/" class="text-decoration-none">← Назад до каталогу</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<div class="py-3 py-md-4">
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 gap-sm-0 mb-4">
+    <a href="/" class="btn btn-outline-secondary btn-sm btn-rounded"><i class="bi bi-arrow-left"></i> Назад</a>
+    <span class="badge badge-soft">{{ item.category.name if item.category else "Без категорії" }}</span>
+  </div>
+
+  <div class="card shadow-sm border-0 overflow-hidden">
+    <div class="card-body p-4 p-md-5">
+      <div class="d-flex flex-column flex-md-row justify-content-between gap-4">
+        <div>
+          <p class="text-uppercase small text-muted mb-1">Курс</p>
+          <h3 class="fw-bold text-primary mb-2">{{ item.title }}</h3>
+          <p class="text-muted mb-3">{{ item.description }}</p>
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <span class="badge bg-warning text-dark"><i class="bi bi-star-fill"></i> {{ "%.1f"|format(rating_avg) }}</span>
+            <span class="text-muted small">Відгуків: {{ rating_cnt }}</span>
+          </div>
+        </div>
+        <div class="text-md-end">
+          <div class="bg-light rounded-4 p-3 border">
+            <p class="text-muted mb-1 small">Категорія</p>
+            <h6 class="mb-0 fw-semibold">{{ item.category.name if item.category else "Без категорії" }}</h6>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center stack-sm gap-3 mt-4 pt-3 border-top">
+        {% if user %}
+        <form class="d-inline-flex flex-fill flex-md-grow-0" action="/like/{{ item.id }}" method="post">
+          <button type="submit" class="btn {% if is_course_liked %}btn-danger{% else %}btn-outline-danger{% endif %} btn-rounded w-100 w-md-auto">
+            <i class="bi {% if is_course_liked %}bi-heart-fill{% else %}bi-heart{% endif %}"></i> 
+            <span>{% if is_course_liked %}Вподобано{% else %}Вподобати{% endif %}</span>
+          </button>
+        </form>
+
+        <form class="d-inline-flex flex-fill flex-md-grow-0" action="/rate/{{ item.id }}" method="post">
+          <div class="input-group w-100" style="max-width: 100%;">
+            <input type="number" name="rating" min="1" max="5" class="form-control" placeholder="1-5" value="{{ user_rating if user_rating else '' }}" required>
+            <button class="btn btn-primary btn-rounded">Оцінити</button>
+          </div>
+        </form>
+        {% else %}
+        <a class="btn btn-outline-primary btn-rounded w-100 w-md-auto" href="/login"><i class="bi bi-box-arrow-in-right"></i> Увійдіть, щоб взаємодіяти</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <h4 class="mt-5 mb-4 fw-bold text-secondary d-flex align-items-center gap-2">
+    <span class="badge bg-primary-subtle text-primary"><i class="bi bi-compass"></i></span>
+    Тільки для вас
+  </h4>
+  {% if recommended and recommended|length > 0 %}
+  <div class="row g-3">
+    {% for s in recommended %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 shadow-sm border-0">
+        <div class="card-body p-3 p-md-4">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge badge-soft">{{ s.category.name if s.category else "Категорія" }}</span>
+            <small class="text-warning"><i class="bi bi-star-fill"></i> {{ "%.1f"|format(rec_rating_stats.get(s.id, (0, 0))[0]) }}</small>
+          </div>
+          <h6 class="card-title text-dark fw-semibold mb-2">
+            <a href="/course/{{ s.id }}" class="text-decoration-none text-dark">{{ s.title }}</a>
+          </h6>
+          <p class="card-text small text-muted mb-0">{{ s.description[:120] }}...</p>
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center border-top">
+          <a href="/course/{{ s.id }}" class="btn btn-sm btn-outline-primary btn-rounded">Переглянути</a>
+          {% if user %}
+          <form action="/like/{{ s.id }}" method="post" class="d-inline m-0">
+            <button type="submit" class="btn btn-sm btn-link p-0 border-0 {% if s.id in rec_liked_ids %}text-danger{% else %}text-muted{% endif %}" title="{% if s.id in rec_liked_ids %}Прибрати лайк{% else %}Вподобати{% endif %}">
+              <i class="bi {% if s.id in rec_liked_ids %}bi-heart-fill{% else %}bi-heart{% endif %}" style="font-size: 1.2rem;"></i>
+            </button>
+          </form>
+          {% else %}
+          <a href="/login" class="text-muted text-decoration-none" title="Увійдіть, щоб вподобати">
+            <i class="bi bi-heart" style="font-size: 1.2rem;"></i>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="alert alert-info">Схожих курсів поки не знайдено.</div>
+  {% endif %}
+</div>
+{% endblock %}
